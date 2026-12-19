@@ -38,7 +38,7 @@ input:focus{outline:2px solid var(--ac);border-color:transparent}
 
 <div class="card"><h2>Изделие</h2>
 <div class="row"><label>Вес детали, г<input id="grams" type="number" inputmode="decimal" value="120"></label>
-<label>Время печати, ч<input id="hours" type="number" inputmode="decimal" value="4.5"></label></div>
+<label>Время печати, мин<input id="pmin" type="number" inputmode="decimal" value="270"></label></div>
 <div class="row"><label>Цена пластика за кг<input id="fil" type="number" inputmode="decimal" value="40"></label>
 <label>Брак и поддержки, %<input id="waste" type="number" inputmode="decimal" value="8"></label></div></div>
 
@@ -61,15 +61,15 @@ input:focus{outline:2px solid var(--ac);border-color:transparent}
 <p class="note">Валюта любая, главное, чтобы во всех полях была одна. «Работа руками» это снятие со стола, зачистка, упаковка и переписка.</p></div>
 
 <script>
-const ids=["grams","hours","fil","waste","pr","life","cons","watt","kwh","mins","rate","pack","margin"];
+const ids=["grams","pmin","fil","waste","pr","life","cons","watt","kwh","mins","rate","pack","margin"];
 const $=i=>document.getElementById(i), v=i=>parseFloat($(i).value)||0;
-try{const s=JSON.parse(localStorage.getItem("pc")||"{}");ids.forEach(i=>{if(s[i]!==undefined)$(i).value=s[i]})}catch(e){}
+try{const s=JSON.parse(localStorage.getItem("pc2")||"{}");ids.forEach(i=>{if(s[i]!==undefined)$(i).value=s[i]})}catch(e){}
 const f=n=>n.toFixed(2);
 function calc(){
  const mat=v("grams")*(1+v("waste")/100)/1000*v("fil");
- const wear=v("life")>0?v("hours")*v("pr")/v("life"):0;
- const cons=v("hours")*v("cons");
- const el=v("hours")*v("watt")/1000*v("kwh");
+ const wear=v("life")>0?(v("pmin")/60)*v("pr")/v("life"):0;
+ const cons=(v("pmin")/60)*v("cons");
+ const el=(v("pmin")/60)*v("watt")/1000*v("kwh");
  const work=v("mins")/60*v("rate");
  const pack=v("pack");
  const cost=mat+wear+cons+el+work+pack;
@@ -79,7 +79,7 @@ function calc(){
   `<div class="line tot"><span>Себестоимость</span><span>${f(cost)}</span></div>`+
   `<div class="line"><span>Прибыль</span><span style="color:var(--ok)">${f(price-cost)}</span></div>`;
  $("price").textContent=f(price);
- try{const s={};ids.forEach(i=>s[i]=$(i).value);localStorage.setItem("pc",JSON.stringify(s))}catch(e){}
+ try{const s={};ids.forEach(i=>s[i]=$(i).value);localStorage.setItem("pc2",JSON.stringify(s))}catch(e){}
 }
 ids.forEach(i=>$(i).addEventListener("input",calc));calc();
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
